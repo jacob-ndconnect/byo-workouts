@@ -2,6 +2,7 @@ import { SegmentedControl, SegmentFade } from "@/components/settings/SegmentedCo
 import { GroupedListScreen } from "@/components/ui/GroupedList";
 import { PrimaryButton } from "@/components/ui/PrimaryButton";
 import { mutedLabel } from "@/constants/themeColors";
+import type { WeightUnit } from "@/core/logic/units";
 import { openRepository } from "@/data/openRepository";
 import {
   defaultsJsonText,
@@ -28,6 +29,7 @@ export function DefaultsScreen() {
   const [viewMode, setViewMode] = useState<ViewMode>("gui");
   const [defaultSets, setDefaultSets] = useState("");
   const [defaultReps, setDefaultReps] = useState("");
+  const [weightUnit, setWeightUnit] = useState<WeightUnit>("lb");
   const [jsonText, setJsonText] = useState("");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -37,6 +39,7 @@ export function DefaultsScreen() {
   const applyDefaults = useCallback((defaults: LogDefaults) => {
     setDefaultSets(String(defaults.defaultSets));
     setDefaultReps(String(defaults.defaultReps));
+    setWeightUnit(defaults.weightUnit);
   }, []);
 
   const load = useCallback(() => {
@@ -71,6 +74,7 @@ export function DefaultsScreen() {
       const saved = await saveLogDefaults(openRepository(), {
         defaultSets: Number(defaultSets),
         defaultReps: Number(defaultReps),
+        weightUnit,
       });
       applyDefaults(saved);
       setMessage("Saved successfully.");
@@ -89,7 +93,15 @@ export function DefaultsScreen() {
       const saved = await saveDefaultsFromJson(openRepository(), jsonText);
       applyDefaults(saved);
       setJsonText(
-        JSON.stringify({ default_sets: saved.defaultSets, default_reps: saved.defaultReps }, null, 2),
+        JSON.stringify(
+          {
+            default_sets: saved.defaultSets,
+            default_reps: saved.defaultReps,
+            weight_unit: saved.weightUnit,
+          },
+          null,
+          2,
+        ),
       );
       setMessage("Saved successfully.");
     } catch (err: unknown) {
@@ -108,8 +120,8 @@ export function DefaultsScreen() {
         keyboardShouldPersistTaps="handled"
       >
         <Text style={[styles.helper, { color: mutedLabel(theme) }]}>
-          Prefilled sets and reps when logging a machine exercise with no prior log. Weight still comes
-          from your last logged value.
+          Weights are stored in kilograms and shown in the unit you pick. Sets and reps are prefilled
+          when a machine exercise has no prior log. Weight still comes from your last logged value.
         </Text>
 
         <SegmentedControl
@@ -131,6 +143,18 @@ export function DefaultsScreen() {
         ) : viewMode === "gui" ? (
           <View style={styles.gui}>
             <GroupedListScreen flush>
+              <View style={styles.formRow}>
+                <Text style={[styles.rowLabel, { color: mutedLabel(theme) }]}>Weight unit</Text>
+                <SegmentedControl
+                  accessibilityLabel="Weight unit"
+                  options={[
+                    { value: "lb", label: "Pounds" },
+                    { value: "kg", label: "Kilograms" },
+                  ]}
+                  value={weightUnit}
+                  onChange={setWeightUnit}
+                />
+              </View>
               <View style={styles.formRow}>
                 <Text style={[styles.rowLabel, { color: mutedLabel(theme) }]}>Sets</Text>
                 <TextInput

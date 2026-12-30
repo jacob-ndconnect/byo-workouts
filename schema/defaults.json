@@ -7,7 +7,8 @@
       "type": "object",
       "properties": {
         "default_sets": { "type": "integer", "minimum": 0 },
-        "default_reps": { "type": "integer", "minimum": 0 }
+        "default_reps": { "type": "integer", "minimum": 0 },
+        "weight_unit": { "enum": ["lb", "kg"] }
       },
       "required": ["default_sets", "default_reps"]
     }

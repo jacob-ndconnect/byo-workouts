@@ -81,10 +81,12 @@ export type SetEntry = RecordBase & {
   extra_values: Record<string, number | string> | null;
 };
 
-/** Prefill for a new resistance set. One row is enough; the id is still a normal record. */
+/** Prefill for a new resistance set, plus how weight is entered and shown. */
 export type Defaults = RecordBase & {
   default_sets: number;
   default_reps: number;
+  /** `lb` or `kg`. Measures on a set stay in kilograms either way. */
+  weight_unit: "lb" | "kg";
 };
 
 export type Records = {

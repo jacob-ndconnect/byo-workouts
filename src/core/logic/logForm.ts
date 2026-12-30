@@ -2,22 +2,25 @@ import type { SetEntry, TrackingMode } from "@/core/types";
 
 import { CANONICAL_LOG_FIELDS } from "./logFields";
 import {
-  kgToLb,
-  lbToKg,
+  formatWeightFromKg,
   metersToMiles,
   milesToMeters,
   minutesToSeconds,
   secondsToMinutes,
+  weightToKg,
+  type WeightUnit,
 } from "./units";
 
 export type GlobalLogDefaults = {
   defaultSets: number;
   defaultReps: number;
+  weightUnit: WeightUnit;
 };
 
 export const FALLBACK_LOG_DEFAULTS: GlobalLogDefaults = {
   defaultSets: 3,
   defaultReps: 10,
+  weightUnit: "lb",
 };
 
 export function formatLogValue(value: unknown): string | null {
@@ -27,10 +30,14 @@ export function formatLogValue(value: unknown): string | null {
   return String(value);
 }
 
-function displayValueForField(field: string, set: SetEntry): string | null {
+function displayValueForField(
+  field: string,
+  set: SetEntry,
+  unit: WeightUnit,
+): string | null {
   switch (field) {
     case "weight":
-      return set.weight_kg === null ? null : String(kgToLb(set.weight_kg));
+      return set.weight_kg === null ? null : formatWeightFromKg(set.weight_kg, unit);
     case "reps":
       return set.reps === null ? null : String(set.reps);
     case "distance":
@@ -38,7 +45,9 @@ function displayValueForField(field: string, set: SetEntry): string | null {
     case "time":
       return set.seconds === null ? null : String(secondsToMinutes(set.seconds));
     case "added_weight":
-      return set.added_weight_kg === null ? null : String(kgToLb(set.added_weight_kg));
+      return set.added_weight_kg === null
+        ? null
+        : formatWeightFromKg(set.added_weight_kg, unit);
     default:
       if (!set.extra_values) return null;
       return formatLogValue(set.extra_values[field]);
@@ -48,13 +57,14 @@ function displayValueForField(field: string, set: SetEntry): string | null {
 export function setToFormValues(
   fields: string[],
   set: SetEntry | null,
+  unit: WeightUnit = "lb",
 ): Record<string, string> {
   const result: Record<string, string> = {};
   for (const field of fields) {
     if (field === "sets") {
       continue;
     }
-    const raw = set ? displayValueForField(field, set) : null;
+    const raw = set ? displayValueForField(field, set, unit) : null;
     result[field] = raw ?? "";
   }
   return result;
@@ -68,7 +78,7 @@ export function buildLogFormValues(
   const result: Record<string, string> = {};
 
   for (const field of fields) {
-    const fromLast = lastSet ? displayValueForField(field, lastSet) : null;
+    const fromLast = lastSet ? displayValueForField(field, lastSet, defaults.weightUnit) : null;
     if (fromLast !== null && fromLast !== "") {
       result[field] = fromLast;
       continue;
@@ -113,6 +123,7 @@ type SetMeasures = Pick<
 export function measuresFromParsed(
   mode: TrackingMode,
   parsed: Record<string, unknown>,
+  unit: WeightUnit = "lb",
 ): SetMeasures {
   const empty: SetMeasures = {
     weight_kg: null,
@@ -132,13 +143,13 @@ export function measuresFromParsed(
       if (!Number.isFinite(num)) continue;
       switch (key) {
         case "weight":
-          empty.weight_kg = lbToKg(num);
+          empty.weight_kg = weightToKg(num, unit);
           break;
         case "reps":
           empty.reps = Math.trunc(num);
           break;
         case "added_weight":
-          empty.added_weight_kg = lbToKg(num);
+          empty.added_weight_kg = weightToKg(num, unit);
           break;
         case "distance":
           empty.meters = milesToMeters(num);
@@ -170,12 +181,16 @@ export function repeatCount(parsed: Record<string, unknown>): number {
   return 1;
 }
 
-export function formatExerciseHeroValue(field: string, displayValue: string): string {
+export function formatExerciseHeroValue(
+  field: string,
+  displayValue: string,
+  unit: WeightUnit = "lb",
+): string {
   if (displayValue === "Not logged yet" || displayValue === "—") {
     return displayValue;
   }
   if (field === "weight" || field === "added_weight") {
-    return `${displayValue} lbs`;
+    return `${displayValue} ${unit === "kg" ? "kg" : "lbs"}`;
   }
   if (field === "distance") {
     return `${displayValue} mi`;
@@ -189,9 +204,10 @@ export function formatExerciseHeroValue(field: string, displayValue: string): st
 export function heroDisplayFromSet(
   heroField: string | null,
   set: SetEntry | null,
+  unit: WeightUnit = "lb",
 ): string {
   if (!heroField || !set) return "Not logged yet";
-  const value = displayValueForField(heroField, set);
+  const value = displayValueForField(heroField, set, unit);
   if (value === null || value === "") return "—";
-  return formatExerciseHeroValue(heroField, value);
+  return formatExerciseHeroValue(heroField, value, unit);
 }

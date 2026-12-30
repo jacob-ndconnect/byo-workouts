@@ -1,4 +1,5 @@
 import { FALLBACK_LOG_DEFAULTS } from "@/core/logic/logForm";
+import type { WeightUnit } from "@/core/logic/units";
 import type { Defaults } from "@/core/types";
 import type { Repository } from "@/data/repository";
 
@@ -6,7 +7,13 @@ export type LogDefaults = {
   id: string | null;
   defaultSets: number;
   defaultReps: number;
+  weightUnit: WeightUnit;
 };
+
+function readWeightUnit(value: unknown): WeightUnit {
+  if (value === "kg" || value === "lb") return value;
+  throw new Error("weight_unit must be lb or kg");
+}
 
 function parsePositiveInt(value: number, label: string): number {
   if (!Number.isInteger(value) || value < 1) {
@@ -28,15 +35,17 @@ export async function getLogDefaults(repo: Repository): Promise<LogDefaults> {
     id: row.id,
     defaultSets: row.default_sets,
     defaultReps: row.default_reps,
+    weightUnit: row.weight_unit === "kg" ? "kg" : "lb",
   };
 }
 
 export async function saveLogDefaults(
   repo: Repository,
-  input: { defaultSets: number; defaultReps: number },
+  input: { defaultSets: number; defaultReps: number; weightUnit: WeightUnit },
 ): Promise<LogDefaults> {
   const defaultSets = parsePositiveInt(input.defaultSets, "Sets");
   const defaultReps = parsePositiveInt(input.defaultReps, "Reps");
+  const weightUnit = readWeightUnit(input.weightUnit);
 
   const rows = await repo.list("defaults");
   const existing = rows[0];
@@ -46,11 +55,13 @@ export async function saveLogDefaults(
     saved = await repo.update("defaults", existing.id, {
       default_sets: defaultSets,
       default_reps: defaultReps,
+      weight_unit: weightUnit,
     });
   } else {
     saved = await repo.create("defaults", {
       default_sets: defaultSets,
       default_reps: defaultReps,
+      weight_unit: weightUnit,
     });
   }
 
@@ -58,13 +69,18 @@ export async function saveLogDefaults(
     id: saved.id,
     defaultSets: saved.default_sets,
     defaultReps: saved.default_reps,
+    weightUnit: saved.weight_unit,
   };
 }
 
 export async function defaultsJsonText(repo: Repository): Promise<string> {
   const defaults = await getLogDefaults(repo);
   return JSON.stringify(
-    { default_sets: defaults.defaultSets, default_reps: defaults.defaultReps },
+    {
+      default_sets: defaults.defaultSets,
+      default_reps: defaults.defaultReps,
+      weight_unit: defaults.weightUnit,
+    },
     null,
     2,
   );
@@ -83,5 +99,6 @@ export async function saveDefaultsFromJson(repo: Repository, jsonText: string): 
   const record = parsed as Record<string, unknown>;
   const sets = Number(record.default_sets);
   const reps = Number(record.default_reps);
-  return saveLogDefaults(repo, { defaultSets: sets, defaultReps: reps });
+  const weightUnit = record.weight_unit === undefined ? "lb" : readWeightUnit(record.weight_unit);
+  return saveLogDefaults(repo, { defaultSets: sets, defaultReps: reps, weightUnit });
 }

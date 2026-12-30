@@ -1,7 +1,8 @@
 import { PrimaryButton } from "@/components/ui/PrimaryButton";
 import { SheetScaffold } from "@/components/workout/SheetScaffold";
 import { mutedLabel } from "@/constants/themeColors";
-import { formatFieldLabel } from "@/core/logic/logFields";
+import { formatLoggedFieldLabel } from "@/core/logic/logFields";
+import type { WeightUnit } from "@/core/logic/units";
 import { openRepository } from "@/data/openRepository";
 import { getExerciseScreenData } from "@/features/workout/getExerciseScreenData";
 import { logExercise, nextSetSortOrder } from "@/features/workout/logExercise";
@@ -21,6 +22,7 @@ export default function LogSheetRoute() {
   const [loading, setLoading] = useState(true);
   const [fields, setFields] = useState<string[]>([]);
   const [values, setValues] = useState<Record<string, string>>({});
+  const [weightUnit, setWeightUnit] = useState<WeightUnit>("lb");
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
@@ -42,6 +44,7 @@ export default function LogSheetRoute() {
           if (cancelled || !data) return;
           setFields(data.fields);
           setValues(data.formDefaults);
+          setWeightUnit(data.weightUnit);
           setLoading(false);
         })
         .catch(() => {
@@ -71,6 +74,7 @@ export default function LogSheetRoute() {
         routineDayExerciseId: slotId,
         rawValues: values,
         nextSortOrder: sort,
+        weightUnit,
       });
       router.back();
       router.back();
@@ -102,7 +106,7 @@ export default function LogSheetRoute() {
       {fields.map((field) => (
         <View key={field} style={styles.field}>
           <Text style={[styles.label, { color: theme.colors.text }]}>
-            {formatFieldLabel(field)}
+            {formatLoggedFieldLabel(field, weightUnit)}
           </Text>
           <TextInput
             style={[styles.input, { color: theme.colors.text, borderColor: mutedLabel(theme) }]}

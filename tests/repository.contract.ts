@@ -45,7 +45,7 @@ function samples(): { [C in Collection]: NewRecord<Records[C]> } {
       note: null,
       extra_values: null,
     },
-    defaults: { default_sets: 3, default_reps: 10 },
+    defaults: { default_sets: 3, default_reps: 10, weight_unit: "lb" },
   };
 }
 

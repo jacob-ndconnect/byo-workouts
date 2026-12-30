@@ -2,7 +2,8 @@ import { HistoryDateField } from "@/components/history/HistoryDateField";
 import { PrimaryButton } from "@/components/ui/PrimaryButton";
 import { SheetScaffold } from "@/components/workout/SheetScaffold";
 import { mutedLabel } from "@/constants/themeColors";
-import { formatFieldLabel } from "@/core/logic/logFields";
+import { formatLoggedFieldLabel } from "@/core/logic/logFields";
+import type { WeightUnit } from "@/core/logic/units";
 import { openRepository } from "@/data/openRepository";
 import { getLoggedSetEditor, updateLoggedSet } from "@/features/history/historyData";
 import { Stack, useLocalSearchParams, useRouter, useTheme } from "expo-router";
@@ -16,6 +17,7 @@ export function EditSetScreen() {
   const [exerciseName, setExerciseName] = useState("Edit");
   const [fields, setFields] = useState<string[]>([]);
   const [values, setValues] = useState<Record<string, string>>({});
+  const [weightUnit, setWeightUnit] = useState<WeightUnit>("lb");
   const [loggedAt, setLoggedAt] = useState<Date | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -30,6 +32,7 @@ export function EditSetScreen() {
         setExerciseName(editor.exerciseName);
         setFields(editor.fields);
         setValues(editor.values);
+        setWeightUnit(editor.weightUnit);
         setLoggedAt(editor.loggedAt);
       })
       .catch((err: unknown) => {
@@ -50,7 +53,7 @@ export function EditSetScreen() {
     setError(null);
     setSaving(true);
     try {
-      await updateLoggedSet(openRepository(), { setId, rawValues: values, loggedAt });
+      await updateLoggedSet(openRepository(), { setId, rawValues: values, loggedAt, weightUnit });
       router.back();
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Failed to save");
@@ -83,7 +86,7 @@ export function EditSetScreen() {
         {fields.map((field) => (
           <View key={field} style={styles.field}>
             <Text style={[styles.label, { color: theme.colors.text }]}>
-              {formatFieldLabel(field)}
+              {formatLoggedFieldLabel(field, weightUnit)}
             </Text>
             <TextInput
               style={[styles.input, { color: theme.colors.text, borderColor: mutedLabel(theme) }]}

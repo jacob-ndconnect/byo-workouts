@@ -16,12 +16,17 @@ export type ExerciseScreenData = {
   lastSet: SetEntry | null;
   routineDayExerciseId: string | null;
   globalDefaults: { defaultSets: number; defaultReps: number };
+  weightUnit: "lb" | "kg";
 };
 
-function readGlobalDefaults(rows: Defaults[]): { defaultSets: number; defaultReps: number } {
+function readGlobalDefaults(rows: Defaults[]) {
   const row = rows[0];
   if (!row) return { ...FALLBACK_LOG_DEFAULTS };
-  return { defaultSets: row.default_sets, defaultReps: row.default_reps };
+  return {
+    defaultSets: row.default_sets,
+    defaultReps: row.default_reps,
+    weightUnit: row.weight_unit === "kg" ? ("kg" as const) : ("lb" as const),
+  };
 }
 
 export async function getExerciseScreenData(
@@ -57,10 +62,11 @@ export async function getExerciseScreenData(
     exercise,
     fields,
     heroField,
-    heroDisplay: heroDisplayFromSet(heroField, lastSet),
+    heroDisplay: heroDisplayFromSet(heroField, lastSet, globalDefaults.weightUnit),
     formDefaults: buildLogFormValues(fields, lastSet, globalDefaults),
     lastSet,
     routineDayExerciseId,
     globalDefaults,
+    weightUnit: globalDefaults.weightUnit,
   };
 }

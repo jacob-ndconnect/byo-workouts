@@ -32,7 +32,7 @@ describe("export round-trip", () => {
       extensions: { "example.app": { note: "keep me" } },
     });
     await repoA.delete("exercises", exercise.id);
-    await repoA.create("defaults", { default_sets: 4, default_reps: 8 });
+    await repoA.create("defaults", { default_sets: 4, default_reps: 8, weight_unit: "lb" });
 
     const first = await exportDocument(repoA, EXPORTED_AT);
     await importDocument(repoB, first);
@@ -64,7 +64,7 @@ describe("export round-trip", () => {
 
   it("rejects a bad schema_version before writing", async () => {
     const repo = createMemoryRepository();
-    await repo.create("defaults", { default_sets: 3, default_reps: 10 });
+    await repo.create("defaults", { default_sets: 3, default_reps: 10, weight_unit: "lb" });
     await expect(
       importDocument(repo, {
         schema_version: "9.9",

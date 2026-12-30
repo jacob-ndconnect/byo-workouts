@@ -75,6 +75,7 @@ export const defaults = sqliteTable("defaults", {
   ...baseColumns(),
   default_sets: integer("default_sets").notNull(),
   default_reps: integer("default_reps").notNull(),
+  weight_unit: text("weight_unit").notNull(),
 });
 
 export const sqliteSchema = {

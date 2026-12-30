@@ -2,6 +2,7 @@ import type { Exercise, SetEntry, TrackingMode } from "@/core/types";
 
 import { defaultLoggedFields, formatFieldLabel, resolveLoggedFields } from "./logFields";
 import { formatExerciseHeroValue, setToFormValues } from "./logForm";
+import type { WeightUnit } from "./units";
 
 export type HistorySortKey = "date-desc" | "date-asc" | "exercise-asc" | "exercise-desc";
 
@@ -18,14 +19,18 @@ export function historyFields(exercise: Exercise | null, mode: TrackingMode): st
   return fields.filter((field) => field !== "sets");
 }
 
-export function formatSetHistoryLine(exercise: Exercise | null, set: SetEntry): string {
+export function formatSetHistoryLine(
+  exercise: Exercise | null,
+  set: SetEntry,
+  unit: WeightUnit = "lb",
+): string {
   const fields = historyFields(exercise, set.tracking_mode);
-  const values = setToFormValues(fields, set);
+  const values = setToFormValues(fields, set, unit);
   const parts = fields
     .map((field) => {
       const raw = values[field]?.trim();
       if (!raw) return null;
-      return `${formatFieldLabel(field)} ${formatExerciseHeroValue(field, raw)}`;
+      return `${formatFieldLabel(field)} ${formatExerciseHeroValue(field, raw, unit)}`;
     })
     .filter((part): part is string => part !== null);
 

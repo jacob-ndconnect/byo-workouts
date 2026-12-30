@@ -94,6 +94,7 @@ The numbers used to prefill a new resistance set. Stored as a record so it syncs
 |---|---|
 | `default_sets` | How many sets to offer. |
 | `default_reps` | How many reps to offer. |
+| `weight_unit` | `lb` or `kg`. How weight is entered and shown. Set measures stay in kilograms. Missing on older exports means `lb`. |
 
 ## Not in 1.0
 

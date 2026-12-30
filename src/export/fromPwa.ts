@@ -220,6 +220,7 @@ function mapDefaults(row: PwaDefaults, timestamp: string) {
     extensions: null,
     default_sets: row.default_sets,
     default_reps: row.default_reps,
+    weight_unit: "lb" as const,
   };
 }
 

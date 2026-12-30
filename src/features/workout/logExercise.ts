@@ -1,5 +1,6 @@
 import { measuresFromParsed, parseLogFormValues, repeatCount } from "@/core/logic/logForm";
 import { resolveLoggedFields } from "@/core/logic/logFields";
+import type { WeightUnit } from "@/core/logic/units";
 import { nowIso } from "@/core/time";
 import type { Exercise } from "@/core/types";
 import type { Repository } from "@/data/repository";
@@ -12,6 +13,7 @@ type LogExerciseInput = {
   routineDayExerciseId: string | null;
   rawValues: Record<string, string>;
   nextSortOrder: number;
+  weightUnit: WeightUnit;
 };
 
 export async function logExercise(
@@ -25,7 +27,7 @@ export async function logExercise(
   }
 
   const repeat = repeatCount(parsed);
-  const measures = measuresFromParsed(input.exercise.tracking_mode, parsed);
+  const measures = measuresFromParsed(input.exercise.tracking_mode, parsed, input.weightUnit);
   const loggedAt = nowIso();
 
   for (let i = 0; i < repeat; i++) {

@@ -348,7 +348,19 @@ function defaultsFields(input: Record<string, unknown>, partial: boolean) {
       "default_reps",
     );
   }
+  if (!partial) {
+    fields.weight_unit = present(input, "weight_unit")
+      ? readWeightUnit(input.weight_unit)
+      : "lb";
+  } else if (present(input, "weight_unit")) {
+    fields.weight_unit = readWeightUnit(input.weight_unit);
+  }
   return fields;
+}
+
+function readWeightUnit(value: unknown): "lb" | "kg" {
+  if (value === "lb" || value === "kg") return value;
+  throw new InvalidRecordError("weight_unit must be lb or kg");
 }
 
 function domainFields(

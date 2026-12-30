@@ -40,7 +40,7 @@ function sortById<C extends Collection>(rows: Records[C][]): Records[C][] {
   return [...rows].sort((a, b) => a.id.localeCompare(b.id));
 }
 
-const SUPPORTED_SCHEMA_VERSIONS = new Set(["1.0", "1.1", SCHEMA_VERSION]);
+const SUPPORTED_SCHEMA_VERSIONS = new Set(["1.0", "1.1", "1.2", SCHEMA_VERSION]);
 
 /** Fills fields added after 1.0 so older export files still import. */
 function patchLegacyImportRow(collection: Collection, row: unknown): unknown {
@@ -66,6 +66,9 @@ function patchLegacyImportRow(collection: Collection, row: unknown): unknown {
   }
   if (collection === "sets" && !Object.hasOwn(obj, "logged_at")) {
     obj.logged_at = typeof obj.created_at === "string" ? obj.created_at : "";
+  }
+  if (collection === "defaults" && !Object.hasOwn(obj, "weight_unit")) {
+    obj.weight_unit = "lb";
   }
   return obj;
 }

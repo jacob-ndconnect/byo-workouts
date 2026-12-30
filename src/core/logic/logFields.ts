@@ -1,5 +1,7 @@
 import type { Exercise, TrackingMode } from "@/core/types";
 
+import type { WeightUnit } from "./units";
+
 const RESISTANCE_DEFAULT = ["weight", "sets", "reps"] as const;
 const BODYWEIGHT_DEFAULT = ["sets", "reps"] as const;
 const DURATION_DEFAULT = ["time"] as const;
@@ -54,4 +56,13 @@ export function formatFieldLabel(field: string): string {
   if (!field) return field;
   const words = field.replace(/[_-]+/g, " ").replace(/\s+/g, " ").trim();
   return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
+/** Log-form label, with the weight unit on load fields. */
+export function formatLoggedFieldLabel(field: string, unit: WeightUnit = "lb"): string {
+  const label = formatFieldLabel(field);
+  if (field === "weight" || field === "added_weight") {
+    return `${label} (${unit === "kg" ? "kg" : "lb"})`;
+  }
+  return label;
 }

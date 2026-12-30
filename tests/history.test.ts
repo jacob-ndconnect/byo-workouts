@@ -1,7 +1,7 @@
 import { describe, expect, it } from "@jest/globals";
 
 import { formatSetHistoryLine, sortHistoryEntries } from "@/core/logic/history";
-import { kgToLb, lbToKg } from "@/core/logic/units";
+import { lbToKg } from "@/core/logic/units";
 import type { Exercise, SetEntry } from "@/core/types";
 import { createMemoryRepository } from "@/data/adapters/memory";
 import { updateLoggedSet } from "@/features/history/historyData";
@@ -49,7 +49,17 @@ function set(partial: Partial<SetEntry> & Pick<SetEntry, "id" | "logged_at">): S
 describe("history list", () => {
   it("formats a set in display units and skips the sets count", () => {
     const line = formatSetHistoryLine(exercise(), set({ id: "a", logged_at: LOGGED_AT }));
-    expect(line).toBe(`Weight ${kgToLb(lbToKg(100))} lbs · Reps 8`);
+    expect(line).toBe("Weight 100 lbs · Reps 8");
+    expect(
+      formatSetHistoryLine(exercise(), set({ id: "b", logged_at: LOGGED_AT, weight_kg: lbToKg(80) })),
+    ).toBe("Weight 80 lbs · Reps 8");
+    expect(
+      formatSetHistoryLine(
+        exercise(),
+        set({ id: "c", logged_at: LOGGED_AT, weight_kg: 20 }),
+        "kg",
+      ),
+    ).toBe("Weight 20 kg · Reps 8");
   });
 
   it("sorts by date and by exercise name", () => {
@@ -110,6 +120,7 @@ describe("history list", () => {
       setId: created.id,
       rawValues: { weight: "110", reps: "6" },
       loggedAt: new Date("2026-02-02T15:04:00.000Z"),
+      weightUnit: "lb",
     });
 
     const next = await repo.get("sets", created.id);

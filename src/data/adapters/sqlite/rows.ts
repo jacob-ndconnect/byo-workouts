@@ -99,6 +99,7 @@ export function rowToRecord<C extends Collection>(
         ...base,
         default_sets: row.default_sets as number,
         default_reps: row.default_reps as number,
+        weight_unit: row.weight_unit === "kg" ? "kg" : "lb",
       } as Records[C];
   }
 }
@@ -186,6 +187,7 @@ export function recordToRow<C extends Collection>(collection: C, record: Records
         ...base,
         default_sets: r.default_sets,
         default_reps: r.default_reps,
+        weight_unit: r.weight_unit,
       };
     }
   }
